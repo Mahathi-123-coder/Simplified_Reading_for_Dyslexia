@@ -1,0 +1,21 @@
+body { width: 300px; }
+
+.dr-popup-wrap {
+  padding: 18px 18px 14px;
+}
+
+.dr-header-text { flex: 1; }
+
+.dr-divider {
+  height: 1px;
+  background: var(--dr-border);
+  margin: 14px 0 16px;
+}
+
+.dr-full-btn {
+  display: block;
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+  margin-top: 4px;
+}

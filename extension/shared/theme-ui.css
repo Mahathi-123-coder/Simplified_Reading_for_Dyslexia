@@ -1,0 +1,193 @@
+/* Shared design tokens + components for the popup and options pages.
+   Warm, calm palette on purpose — this is a tool for people who often find
+   reading UIs stressful, so the settings UI itself should feel gentle. */
+
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap');
+
+:root {
+  --dr-radius: 16px;
+  --dr-radius-sm: 10px;
+  --dr-accent: #4a6cf7;
+  --dr-accent-soft: #eef1ff;
+  --dr-warm-bg: #fdf6ea;
+  --dr-warm-text: #2b2420;
+  --dr-muted-text: #8a8074;
+  --dr-card-bg: #ffffff;
+  --dr-border: #eee3d3;
+  --dr-shadow: 0 2px 14px rgba(60, 45, 20, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body.dr-menu {
+  margin: 0;
+  background: var(--dr-warm-bg);
+  color: var(--dr-warm-text);
+  font-family: 'Lexend', sans-serif;
+}
+
+.dr-card {
+  background: var(--dr-card-bg);
+  border-radius: var(--dr-radius);
+  box-shadow: var(--dr-shadow);
+  border: 1px solid var(--dr-border);
+}
+
+.dr-header-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dr-emoji {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.dr-heading {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.dr-subheading {
+  font-size: 12.5px;
+  color: var(--dr-muted-text);
+  margin: 2px 0 0;
+}
+
+.dr-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--dr-muted-text);
+  margin: 0 0 12px;
+}
+
+/* Toggle switch */
+.dr-switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 23px;
+  flex-shrink: 0;
+}
+.dr-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.dr-switch .dr-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: #ddd6c8;
+  transition: 0.2s;
+  border-radius: 999px;
+}
+.dr-switch .dr-slider::before {
+  content: "";
+  position: absolute;
+  height: 17px;
+  width: 17px;
+  left: 3px;
+  top: 3px;
+  background: #fff;
+  transition: 0.2s;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.dr-switch input:checked + .dr-slider { background: var(--dr-accent); }
+.dr-switch input:checked + .dr-slider::before { transform: translateX(17px); }
+
+/* Theme swatches */
+.dr-swatches {
+  display: flex;
+  gap: 12px;
+}
+.dr-swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--dr-border);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: #fff;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  padding: 0;
+}
+.dr-swatch:hover { transform: scale(1.08); }
+.dr-swatch[data-active="true"] {
+  border-color: var(--dr-accent);
+  box-shadow: 0 0 0 3px var(--dr-accent-soft);
+}
+.dr-swatch-cream  { background: #fbf0d9; }
+.dr-swatch-blue   { background: #e7f1fb; }
+.dr-swatch-green  { background: #eaf6ea; }
+.dr-swatch-yellow { background: #fff8d6; }
+.dr-swatch-dark   { background: #1e1e1e; }
+
+/* Fields */
+.dr-field { margin-bottom: 18px; }
+.dr-field:last-child { margin-bottom: 0; }
+.dr-field-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.dr-field-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.dr-field-hint {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--dr-muted-text);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--dr-accent);
+  height: 4px;
+}
+
+select {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: var(--dr-radius-sm);
+  border: 1px solid var(--dr-border);
+  font-size: 13px;
+  font-family: 'Lexend', sans-serif;
+  background: #fff;
+  color: var(--dr-warm-text);
+}
+
+.dr-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: 'Lexend', sans-serif;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+.dr-btn:hover { transform: translateY(-1px); }
+.dr-btn-primary { background: var(--dr-accent); color: #fff; }
+.dr-btn-primary:hover { background: #3a5ce0; }
+.dr-btn-ghost { background: var(--dr-accent-soft); color: var(--dr-accent); }
+
+.dr-footer-note {
+  text-align: center;
+  font-size: 12px;
+  color: var(--dr-muted-text);
+  margin: 16px 0 0;
+}

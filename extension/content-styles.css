@@ -1,0 +1,185 @@
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: local('OpenDyslexic'), local('Comic Sans MS');
+  font-display: swap;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Lexend&display=swap');
+
+.dr-formatted, .dr-formatted * {
+  font-family: var(--dr-font-family, inherit) !important;
+  letter-spacing: var(--dr-letter-spacing, normal) !important;
+  word-spacing: var(--dr-word-spacing, normal) !important;
+  line-height: var(--dr-line-height, normal) !important;
+}
+
+.dr-width-capped {
+  max-width: 70ch !important;
+}
+
+/* Text size scaling is scoped to <p> only (not a blanket * rule) to avoid
+   compounding font-size growth across nested elements, and uses a fixed
+   16px baseline so it behaves predictably regardless of the site's own
+   root font-size conventions (rem tricks, etc). */
+.dr-formatted p {
+  font-size: calc(16px * var(--dr-font-size-scale, 1)) !important;
+}
+
+/* ---- Reading themes ---- */
+html.dr-theme-cream, html.dr-theme-cream body {
+  background-color: #fbf0d9 !important;
+  color: #262220 !important;
+}
+html.dr-theme-blue, html.dr-theme-blue body {
+  background-color: #e7f1fb !important;
+  color: #1b2b40 !important;
+}
+html.dr-theme-green, html.dr-theme-green body {
+  background-color: #eaf6ea !important;
+  color: #1d2e1d !important;
+}
+html.dr-theme-yellow, html.dr-theme-yellow body {
+  background-color: #fff8d6 !important;
+  color: #2b2410 !important;
+}
+html.dr-theme-dark, html.dr-theme-dark body {
+  background-color: #1e1e1e !important;
+  color: #e8e6e3 !important;
+}
+
+/* Bionic reading */
+b[data-dr-bionic] {
+  font-weight: 700;
+}
+
+/* Focus ruler overlay */
+#dr-ruler-above, #dr-ruler-below {
+  position: fixed;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  z-index: 2147483646;
+  transition: height 0.03s linear, top 0.03s linear;
+}
+#dr-ruler-above { top: 0; }
+
+.dr-simplified {
+  background: #fff3b0;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.dr-simplify-error {
+  position: absolute;
+  z-index: 2147483647;
+  background: #ffe0e0;
+  color: #a30000;
+  border: 1px solid #a30000;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-family: sans-serif;
+}
+
+/* Read-aloud word highlight */
+.dr-tts-word-active {
+  background: #4a6cf7;
+  color: #fff;
+  border-radius: 2px;
+}
+
+/* ---- Combined Simplify + Read Aloud toolbar ---- */
+#dr-toolbar {
+  position: absolute;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #ffffff;
+  border-radius: 999px;
+  padding: 5px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+  font-family: 'Lexend', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  #dr-toolbar { background: #2a2a2a; }
+}
+
+.dr-toolbar-btn {
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Lexend', sans-serif;
+  letter-spacing: normal;
+  word-spacing: normal;
+  line-height: normal;
+  cursor: pointer;
+  color: #2a2a2a;
+  white-space: nowrap;
+}
+.dr-toolbar-btn:hover { background: #f0f1f6; }
+.dr-toolbar-btn:disabled { opacity: 0.6; cursor: wait; }
+
+.dr-toolbar-simplify { color: #4a6cf7; }
+.dr-toolbar-tts { color: #1fa37c; }
+.dr-toolbar-stop {
+  color: #d64545;
+  padding: 8px 10px;
+  font-size: 15px;
+}
+
+/* ---- Persistent top-of-page toolbar: Simplify Page + Read Aloud ---- */
+#dr-top-toolbar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dr-page-toolbar-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Lexend', sans-serif;
+  letter-spacing: normal;
+  word-spacing: normal;
+  line-height: normal;
+  cursor: pointer;
+  box-shadow: 0 3px 14px rgba(0,0,0,0.28);
+  transition: transform 0.1s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+.dr-page-toolbar-btn:hover { transform: translateY(-1px); }
+.dr-page-toolbar-btn:disabled { opacity: 0.75; cursor: wait; transform: none; }
+
+#dr-simplify-page-btn {
+  background: linear-gradient(135deg, #6c8cff, #4a6cf7);
+  color: #fff;
+}
+
+#dr-readaloud-page-btn {
+  background: linear-gradient(135deg, #34c99a, #1fa37c);
+  color: #fff;
+}
+
+#dr-stop-page-btn {
+  background: #fff0f0;
+  color: #d64545;
+  padding: 11px 16px;
+  font-size: 15px;
+}
+
+#dr-show-original-btn {
+  background: #f0f1f6;
+  color: #333;
+}

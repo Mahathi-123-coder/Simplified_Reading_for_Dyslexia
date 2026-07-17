@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="../shared/theme-ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="dr-menu">
+  <div class="dr-popup-wrap dr-card">
+    <div class="dr-header-row">
+      <span class="dr-emoji">📖</span>
+      <div class="dr-header-text">
+        <p class="dr-heading">Reading Mode</p>
+        <p class="dr-subheading">Let's make this page easier to read.</p>
+      </div>
+      <label class="dr-switch">
+        <input type="checkbox" id="drEnabled">
+        <span class="dr-slider"></span>
+      </label>
+    </div>
+
+    <div class="dr-divider"></div>
+
+    <div class="dr-field">
+      <div class="dr-field-label"><span>Theme</span></div>
+      <div class="dr-swatches" id="themeSwatches">
+        <button class="dr-swatch dr-swatch-cream" data-theme="cream" title="Cream Paper"></button>
+        <button class="dr-swatch dr-swatch-blue" data-theme="blue" title="Soft Blue"></button>
+        <button class="dr-swatch dr-swatch-green" data-theme="green" title="Soft Green"></button>
+        <button class="dr-swatch dr-swatch-yellow" data-theme="yellow" title="Pale Yellow"></button>
+        <button class="dr-swatch dr-swatch-dark" data-theme="dark" title="Dark Mode"></button>
+      </div>
+    </div>
+
+    <div class="dr-field">
+      <div class="dr-field-label"><span>Text size</span></div>
+      <input type="range" id="drTextSize" min="0.8" max="1.6" step="0.1">
+    </div>
+
+    <div class="dr-field">
+      <div class="dr-field-label"><span>Line spacing</span></div>
+      <input type="range" id="drLineHeight" min="1.2" max="2.5" step="0.1">
+    </div>
+
+    <div class="dr-field">
+      <div class="dr-field-row">
+        <span class="dr-field-label" style="margin-bottom:0;">Bionic reading</span>
+        <label class="dr-switch">
+          <input type="checkbox" id="drBionicEnabled">
+          <span class="dr-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="dr-field">
+      <div class="dr-field-label"><span>Read-aloud speed</span></div>
+      <input type="range" id="drTtsRate" min="0.5" max="1.5" step="0.1">
+    </div>
+
+    <a href="#" id="openOptions" class="dr-btn dr-btn-ghost dr-full-btn">More settings</a>
+    <p class="dr-footer-note">Take your time. You've got this. 💙</p>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
