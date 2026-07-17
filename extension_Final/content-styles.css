@@ -1,0 +1,454 @@
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: local('OpenDyslexic'), local('Comic Sans MS');
+  font-display: swap;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Lexend&display=swap');
+
+/* Icon fonts (hamburger menus, search/close icons, etc — Font Awesome,
+   Material Icons, and similar all render glyphs via a specific font-family
+   on <i>/[class*="icon"] elements) are excluded here. Forcing our reading
+   font onto them replaced icon glyphs with garbage characters, breaking
+   menu/nav affordances across most real sites.
+   [data-dr-skip-spacing] elements are flex/grid layout containers (marked
+   by formatting.js) — forcing letter-spacing/line-height onto the actual
+   structural boxes a site's CSS Grid/Flexbox layout depends on for sizing
+   was breaking multi-column layouts (observed on LinkedIn). Their
+   text-bearing children are untouched and still get full formatting. */
+.dr-formatted, .dr-formatted *:not(i):not([class*="icon" i]):not([class*="fa-" i]):not([data-dr-skip-spacing]) {
+  font-family: var(--dr-font-family, inherit) !important;
+  letter-spacing: var(--dr-letter-spacing, normal) !important;
+  word-spacing: var(--dr-word-spacing, normal) !important;
+  line-height: var(--dr-line-height, normal) !important;
+}
+
+.dr-width-capped {
+  max-width: 70ch !important;
+}
+
+/* Text size scaling is scoped to <p> only (not a blanket * rule) to avoid
+   compounding font-size growth across nested elements. It scales relative
+   to each paragraph's own ORIGINAL font-size (captured by formatting.js
+   into --dr-original-font-size before this rule activates) rather than a
+   fixed baseline — resetting every <p> to the same size was blowing up
+   small, intentionally-tiny UI labels (sidebar "Share"/"Cite" links, etc)
+   into oversized text that overflowed its column. max(13px, ...) still
+   guarantees nothing goes below a readable floor. */
+.dr-formatted p {
+  font-size: max(13px, calc(var(--dr-original-font-size, 16px) * var(--dr-font-size-scale, 1))) !important;
+}
+
+/* ---- Reading themes ----
+   Each theme sets --dr-theme-bg/--dr-theme-fg on <html>, then ONE shared
+   rule below applies them everywhere. This fixes two real bugs:
+   1. Sites like Wikipedia paint opaque backgrounds on nested containers
+      (#content, .mw-body, etc), which hid the theme color when we only
+      styled <html>/<body> — now every non-media descendant is forced
+      transparent so the theme background shows through everywhere.
+   2. Text could go invisible when a site's own element kept its original
+      text color (tuned for the site's original background) sitting on our
+      new background — now text color is forced to the theme's contrasting
+      foreground everywhere text can appear, guaranteeing readable contrast.
+   Media/replaced elements (img, svg, video, canvas, picture, iframe) and
+   form controls/code blocks are excluded so they keep rendering normally.
+   Our own injected UI ([data-dr-skip] elements, e.g. the ruler's dim/band
+   divs) is also excluded — it must never be reskinned by the page's theme,
+   only by its own rules. Same reasoning for our in-page highlight spans
+   (.dr-tts-word-active, .dr-simplified, .dr-translated): without this
+   exclusion, this rule's higher specificity was silently winning over
+   their own background-color, making the read-aloud word highlight and
+   simplify/translate highlights invisible.
+   Tables and links are excluded too, so zebra-striping, cell borders, and
+   link coloring survive instead of being flattened.
+   Bionic-bolded <b> tags are excluded from COLOR specifically: bionic
+   wraps only the leading portion of each word, so when its parent is a
+   button/link with its own preserved text color, forcing a different color
+   onto just the bolded portion made half of every word visually mismatched
+   and hard to read. Excluding it lets <b> simply inherit its parent's
+   color like plain text does. */
+html.dr-theme-cream  { --dr-theme-bg: #fbf0d9; --dr-theme-fg: #262220; }
+html.dr-theme-blue   { --dr-theme-bg: #e7f1fb; --dr-theme-fg: #1b2b40; }
+html.dr-theme-green  { --dr-theme-bg: #eaf6ea; --dr-theme-fg: #1d2e1d; }
+html.dr-theme-yellow { --dr-theme-bg: #fff8d6; --dr-theme-fg: #2b2410; }
+html.dr-theme-dark   { --dr-theme-bg: #1e1e1e; --dr-theme-fg: #e8e6e3; }
+
+html[class*="dr-theme-"], html[class*="dr-theme-"] body {
+  background-color: var(--dr-theme-bg) !important;
+  color: var(--dr-theme-fg) !important;
+}
+html[class*="dr-theme-"] :not(img):not(svg):not(video):not(canvas):not(picture):not(source):not(iframe):not(code):not(pre):not(input):not(textarea):not(select):not(button):not([data-dr-skip]):not(.dr-tts-word-active):not(.dr-simplified):not(.dr-translated):not(a):not(table):not(tr):not(td):not(th):not(thead):not(tbody):not(tfoot):not([data-dr-preserve]):not(b[data-dr-bionic]) {
+  background-color: transparent !important;
+  color: var(--dr-theme-fg) !important;
+}
+
+/* Bionic reading */
+b[data-dr-bionic] {
+  font-weight: 700;
+}
+
+/* Focus ruler. A moderate (not blurred, not black-out) dim on the areas
+   above/below the band gives it real functional pull — the eye is drawn to
+   the band — while staying light enough that images and paragraphs outside
+   it stay fully visible, just de-emphasized. The band itself also gets a
+   faint tint + top/bottom border as a clear guide line. */
+#dr-ruler-above, #dr-ruler-below {
+  position: fixed;
+  left: 0;
+  right: 0;
+  background: rgba(20, 20, 25, 0.28);
+  pointer-events: none;
+  z-index: 2147483645;
+  transition: height 0.03s linear, top 0.03s linear;
+}
+#dr-ruler-above { top: 0; }
+
+#dr-ruler-band {
+  position: fixed;
+  left: 0;
+  right: 0;
+  background: rgba(74, 108, 247, 0.08);
+  border-top: 2px solid rgba(74, 108, 247, 0.55);
+  border-bottom: 2px solid rgba(74, 108, 247, 0.55);
+  pointer-events: none;
+  z-index: 2147483646;
+  transition: top 0.03s linear, height 0.03s linear;
+}
+html.dr-theme-dark #dr-ruler-band {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+#dr-ruler-lock {
+  position: fixed;
+  right: 14px;
+  z-index: 2147483647;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: #fffdf8;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+#dr-ruler-lock:hover { transform: scale(1.08); }
+
+.dr-simplified {
+  background: #fff3b0;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.dr-simplify-error {
+  position: absolute;
+  z-index: 2147483647;
+  background: #fdeeea;
+  color: #b8452f;
+  border: 1px solid #d9705f;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-family: sans-serif;
+}
+
+.dr-top-toolbar-error {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  padding: 8px 14px;
+}
+
+/* Reading progress bar (always visible, thicker + more visible than before) */
+#dr-progress-track {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 7px;
+  background: rgba(0, 0, 0, 0.15);
+  z-index: 2147483647;
+  pointer-events: none;
+}
+#dr-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4a6cf7, #1fa37c);
+  box-shadow: 0 0 6px rgba(74, 108, 247, 0.5);
+  transition: width 0.15s ease-out;
+}
+
+/* Motivational milestone toast — colors pull from the active theme's own
+   --dr-theme-fg/--dr-theme-bg (already tuned to contrast with each other),
+   so the toast always pops against whichever theme is selected instead of
+   a fixed dark-on-dark color that could blend into the Dark Mode theme. */
+#dr-motivator-toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--dr-theme-fg, #2a2a2a);
+  color: var(--dr-theme-bg, #fff);
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Lexend', sans-serif;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+#dr-motivator-toast.dr-motivator-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Read-aloud word highlight */
+.dr-tts-word-active {
+  background: #4a6cf7;
+  color: #fff;
+  border-radius: 2px;
+}
+
+/* A gentle fade + rise instead of an abrupt pop-in — small UI elements
+   snapping into existence can feel startling; easing in feels calmer. */
+@keyframes dr-gentle-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---- Combined Simplify + Read Aloud toolbar ---- */
+#dr-toolbar {
+  position: absolute;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #fffdf8;
+  border-radius: 999px;
+  padding: 5px;
+  box-shadow: 0 4px 18px rgba(60, 45, 20, 0.18);
+  font-family: 'Lexend', sans-serif;
+  animation: dr-gentle-in 0.18s ease-out;
+}
+@media (prefers-color-scheme: dark) {
+  #dr-toolbar { background: #2a2a2a; }
+}
+
+.dr-toolbar-btn {
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Lexend', sans-serif;
+  letter-spacing: normal;
+  word-spacing: normal;
+  line-height: normal;
+  cursor: pointer;
+  color: #2a2a2a;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.dr-toolbar-btn:hover { background: #f5f1e8; transform: translateY(-1px); }
+.dr-toolbar-btn:disabled { opacity: 0.6; cursor: wait; }
+
+.dr-toolbar-simplify { color: #4a6cf7; }
+.dr-toolbar-summarize { color: #b9770e; }
+.dr-toolbar-translate { color: #7a4ad1; }
+.dr-toolbar-tts { color: #1fa37c; }
+.dr-toolbar-stop {
+  color: #d9705f;
+  padding: 8px 10px;
+  font-size: 15px;
+}
+
+.dr-toolbar-lang-select {
+  border: 1px solid #e2ddd3;
+  border-radius: 999px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  font-family: 'Lexend', sans-serif;
+  background: #fffdf8;
+  color: #2a2a2a;
+  cursor: pointer;
+}
+
+.dr-translated {
+  background: #ead6ff;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* ---- Persistent top-of-page toolbar: Simplify Page + Read Aloud ---- */
+#dr-top-toolbar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: dr-gentle-in 0.25s ease-out;
+}
+
+.dr-page-toolbar-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Lexend', sans-serif;
+  letter-spacing: normal;
+  word-spacing: normal;
+  line-height: normal;
+  cursor: pointer;
+  box-shadow: 0 3px 16px rgba(60, 45, 20, 0.2);
+  transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+.dr-page-toolbar-btn:hover { box-shadow: 0 5px 18px rgba(60, 45, 20, 0.26); transform: translateY(-1px); }
+.dr-page-toolbar-btn:disabled { opacity: 0.75; cursor: wait; transform: none; }
+
+#dr-simplify-page-btn {
+  background: linear-gradient(135deg, #6c8cff, #4a6cf7);
+  color: #fff;
+}
+
+#dr-summarize-page-btn {
+  background: linear-gradient(135deg, #ffb74d, #b9770e);
+  color: #fff;
+}
+
+#dr-glossary-page-btn {
+  background: linear-gradient(135deg, #9d7ae0, #7a4ad1);
+  color: #fff;
+}
+
+#dr-readaloud-page-btn {
+  background: linear-gradient(135deg, #34c99a, #1fa37c);
+  color: #fff;
+}
+
+#dr-stop-page-btn {
+  background: #fdeeea;
+  color: #d9705f;
+  padding: 11px 16px;
+  font-size: 15px;
+}
+
+#dr-show-original-btn {
+  background: #f0f1f6;
+  color: #333;
+}
+
+/* ---- Summary / Glossary slide-in side panel ---- */
+#dr-side-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 92vw);
+  background: #fffdf8;
+  box-shadow: -8px 0 28px rgba(60, 45, 20, 0.16);
+  border-radius: 16px 0 0 16px;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+  font-family: 'Lexend', sans-serif;
+}
+#dr-side-panel.dr-side-panel-open {
+  transform: translateX(0);
+}
+@media (prefers-color-scheme: dark) {
+  #dr-side-panel { background: #232323; color: #eee; }
+}
+
+#dr-side-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+#dr-side-panel-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+#dr-side-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+#dr-side-panel-export {
+  border: none;
+  background: #eef1ff;
+  color: #4a6cf7;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: 'Lexend', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#dr-side-panel-export:hover { background: #dde3ff; }
+#dr-side-panel-export:disabled { opacity: 0.6; cursor: wait; }
+
+#dr-side-panel-close {
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  cursor: pointer;
+  color: inherit;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+#dr-side-panel-close:hover { background: rgba(0, 0, 0, 0.06); }
+
+#dr-side-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px 28px;
+}
+#dr-side-panel-body h3 {
+  font-size: 15px;
+  margin: 18px 0 8px;
+}
+#dr-side-panel-body h3:first-child { margin-top: 0; }
+#dr-side-panel-body ul {
+  margin: 0 0 4px;
+  padding-left: 20px;
+}
+#dr-side-panel-body li {
+  margin-bottom: 6px;
+  line-height: 1.6;
+}
+#dr-side-panel-body dl { margin: 0; }
+#dr-side-panel-body dt {
+  font-weight: 700;
+  margin-top: 14px;
+}
+#dr-side-panel-body dd {
+  margin: 4px 0 0;
+  line-height: 1.6;
+  color: inherit;
+  opacity: 0.9;
+}

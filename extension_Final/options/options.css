@@ -1,0 +1,50 @@
+body { padding: 32px 20px; }
+
+.dr-options-wrap {
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.dr-hero {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.dr-hero-emoji {
+  font-size: 40px;
+  display: block;
+  margin-bottom: 8px;
+}
+.dr-hero-title {
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+.dr-hero-sub {
+  font-size: 14px;
+  max-width: 440px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.dr-section {
+  padding: 20px 22px;
+  margin-bottom: 16px;
+}
+
+.dr-hint-text {
+  font-size: 12.5px;
+  color: var(--dr-muted-text);
+  margin: 4px 0 16px;
+  line-height: 1.5;
+}
+
+.dr-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.dr-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
