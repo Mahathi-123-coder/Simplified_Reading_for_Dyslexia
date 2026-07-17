@@ -1,8 +1,8 @@
 # Simplified Reading Mode for Dyslexia
 
-Chrome extension (Manifest V3) that reformats web text into a dyslexia-friendly
+Chrome extension that reformats web text into a dyslexia-friendly
 layout, adds bionic reading + a focus ruler, lets you AI-simplify any selected
-paragraph or the whole page (Gemini), and reads text aloud with a natural
+paragraph or the whole page , and reads text aloud with a natural
 Microsoft Edge neural voice, synced word-by-word highlighting.
 
 ## Setup
@@ -40,8 +40,8 @@ without the backend; read-aloud degrades to the (worse) browser voice without it
 1. Open any long article page.
 2. Click the toolbar icon → toggle **Enabled** — page reformats instantly
    (font, spacing, bionic bolding, focus ruler follows your cursor), and a
-   **"✨ Simplify Page"** button appears pinned at the top of the page.
-3. Click **✨ Simplify Page** to auto-simplify the whole article at once (no
+   **" Simplify Page"** button appears pinned at the top of the page.
+3. Click ** Simplify Page** to auto-simplify the whole article at once (no
    selection needed) — or select any single paragraph and click the
    selection's **Simplify** button for a one-off rewrite.
 4. Click **Read Aloud** on a selection → hear it spoken in a natural neural
